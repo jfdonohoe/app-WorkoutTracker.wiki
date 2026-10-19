@@ -15,7 +15,7 @@ The file header (`Schema.swift:7-21`) explains why the plan exists before it is 
 1. never delete `WorkoutSession` / `WorkoutSessionExercise` / `WorkoutSessionSet` records in a migration;
 2. never overwrite snapshot fields on recorded sessions;
 3. prefer additive changes (new optional properties with defaults), which can use a `.lightweight` stage;
-4. if a transform is unavoidable, use a `.custom` stage whose `willMigrate` backs up affected rows and whose `didMigrate` asserts counts, and add a test "in MigrationSafetyTests proving session counts and ids are preserved".
+4. if a transform is unavoidable, use a `.custom` stage whose `willMigrate` backs up affected rows and whose `didMigrate` asserts counts, and add a test in `MigrationIntegrityTests` proving session counts and ids are preserved (the comment named a non-existent `MigrationSafetyTests` until commit dcc1f53).
 
 A worked template for a V2 is in the comment at `Schema.swift:62-72`. `Schema.swift` has not changed since the initial commit (`git log` shows only 83df330, 2026-06-18).
 
@@ -155,6 +155,8 @@ Export/import is its own page ([[Import and Export]]); the points that touch the
 Releases and the version numbers in `project.yml` / `project.pbxproj` are covered in [[Versioning and Releases]].
 
 ## Discrepancies found while writing
+
+> **Updated 2026-10-19.** Most items below were resolved in the repository in commit dcc1f53; the consolidated list on [[Wiki Maintenance]] says which were fixed and which remain open. The `file:line` citations on this page describe main @ 61d4b44; the close-out commit shifted lines in the files it edited.
 
 1. **`Schema.swift:21` tells a future migrator to add a test "in MigrationSafetyTests".** No file of that name exists in `WorkoutTrackerTests/`. The tests that guard the plan live in `WorkoutTrackerTests/MigrationIntegrityTests.swift` (`test17_migrationPlanIsSafe`, `test17_containerBuildsFromVersionedSchema`, `test17_lockedSnapshotStableAcrossRoutineChange`).
 2. **`README.md:138` and `:231` present "explicit versioned migrations" as the mechanism that keeps upgrades from erasing activity.** The plan is pinned (`Schema.swift:73-81`) but has never had a stage; in practice every upgrade so far has relied on additive defaults plus idempotent launch tasks (`WorkoutTrackerApp.swift:45-59`, `ExerciseStructureMigration.swift`). The README is not wrong about intent, but the migration plan has not yet done any migrating.

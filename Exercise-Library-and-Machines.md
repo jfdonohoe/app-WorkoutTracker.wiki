@@ -61,7 +61,7 @@ Defaults come from `applyDefaults(for:)` (`ExerciseEditorView.swift:758-778`). P
 
 ### Default rest
 
-`Exercise.defaultRest` exists and defaults to 90 s (`Catalog.swift:211-212`, `:414`). No control in `ExerciseEditorView` edits it (not found in the file). Rests are set per routine, per exercise type, in the routine editor and workout screens (`WorkoutTracker/Views/RestSettingsSections.swift`, `WorkoutTracker/Models/TypeRests.swift:29-32`: strength 60/60, stretching 5/5, cardio 60/0). See the discrepancies section for how `defaultRest` still flows through sync.
+`Exercise.defaultRest` still exists and defaults to 90 s (`Catalog.swift`), but since commit dcc1f53 nothing reads it: it is a legacy field kept so existing stores and older backups load. No control in `ExerciseEditorView` edits it. Rests are set per routine, per exercise type, in the routine editor and workout screens (`WorkoutTracker/Views/RestSettingsSections.swift`, `WorkoutTracker/Models/TypeRests.swift:29-32`: strength 60/60, stretching 5/5, cardio 60/0).
 
 ### Vary by set
 
@@ -87,7 +87,7 @@ A machine belongs to one exercise; two exercises' machines may share a name but 
 ### Machine settings
 
 - Each machine holds up to `Machine.maxSettings = 10` labelled settings (`Catalog.swift:79-90`). The "Settings" row shows the count and expands to the list; "Add setting" disappears at the cap (`ExerciseEditorView.swift:664-692`).
-- A setting is a label plus either a number from `PickRange.settingValue` (1–20) or "Custom…" free text (`:694-713`; `ExerciseKinds.swift:175-176`). Placeholders differ for machine ("Seat, Back…") and cardio ("Level, Incline…") settings (`:696`).
+- A setting is a label plus either a number from `PickRange.settingValue` or "Custom…" free text (`:694-713`; `ExerciseKinds.swift`). Since commit dcc1f53 `PickRange.settingValue` *is* `MachineSettingDefinition.valueRange` (0–15), the same range the in-workout pickers and CSV importers use; it was 1–20 at 61d4b44. Placeholders differ for machine ("Seat, Back…") and cardio ("Level, Incline…") settings (`:696`).
 - Saving updates `MachineSettingDefinition` records in place and soft-deletes removed ones, because session snapshots and `CatalogSyncService` match definitions by id (`:952-991`). Tests: `WorkoutTrackerTests/MachineSettingsTests.swift:43` `test22_renamePropagatesButSpareLockedHistory`, `:76` `test24_deleteIsSoftAndSparesLockedHistory`, `:100` `test25_machineSettingCap`.
 
 ## Photos
@@ -143,12 +143,12 @@ The catalog is "the single source of truth for exercise settings … for anythin
 `reconcileExercise(id)` (`:32-39`), a no-op for a missing or soft-deleted exercise:
 
 1. **Routines** (`:49-87`): for every `RoutineExercise` referencing the exercise in a live routine's active version that `isStale`, it writes `displayName`, `notes`, `machineId` (always the exercise's default machine) and replaces the planned sets with `exercise.defaultSets(for:)` at `exercise.defaultRest`. If a workout was started from that version, the update goes into a **new version** noted "Updated {name} from the library" (`:67-73`).
-2. **Unlocked sessions** (`:113-136`): writes notes and `plannedRestBetweenSets`; if no work is logged, re-snapshots the machine and structure; set-based kinds have their undone sets re-planned **in place** position by position, keeping completed sets and dropping undone sets past the new prescription (`:149-178`); cardio and stretching re-snapshot the prescription until started.
+2. **Unlocked sessions** (`:113-136`): writes notes (and, until commit dcc1f53, `plannedRestBetweenSets`; no longer); if no work is logged, re-snapshots the machine and structure; set-based kinds have their undone sets re-planned **in place** position by position, keeping completed sets and dropping undone sets past the new prescription (`:149-178`); cardio and stretching re-snapshot the prescription until started.
 3. **Machines** (`:186-221`): pushes each active setting definition into unlocked session exercises on that machine, updating by definition id, adding new ones, deleting ones whose definition was removed; ad hoc settings added mid-workout (no definition id) are left alone.
 
 ### When `isStale` triggers
 
-`isStale` (`:92-102`) is true when a routine exercise differs from the library in any of: display name, notes, machine id, `restBetweenSets` vs `exercise.defaultRest`, set count, planned-set count, or any planned reps/weight pair. An up-to-date routine is left alone and never forks a version (`:89-91`; `WorkoutTrackerTests/CatalogSyncTests.swift:177` `testReconcileEditsAnUnusedVersionInPlace`, `:154` `testReconcileForksAVersionAWorkoutUses`).
+`isStale` (`:92-102`) is true when a routine exercise differs from the library in any of: display name, notes, machine id, set count, planned-set count, or any planned reps/weight pair. Until commit dcc1f53 it also compared the row's `restBetweenSets` with `exercise.defaultRest`; rest is the routine's, so that comparison (and the version forks it caused) was removed and `ImmutabilityAndVersioningTests.test18b_syncLeavesRoutineRowRestAlone` pins it. An up-to-date routine is left alone and never forks a version (`:89-91`; `WorkoutTrackerTests/CatalogSyncTests.swift:177` `testReconcileEditsAnUnusedVersionInPlace`, `:154` `testReconcileForksAVersionAWorkoutUses`).
 
 ### When it runs
 
@@ -166,6 +166,8 @@ Overwritten in routines: name, notes, machine, planned sets, rest. Overwritten i
 `SeedDataService.seed()` restores `Resources/DemoData.json` through `ExportImportService.restore` with every UUID replaced by a fresh one, so demo records never collide with the user's own backup (`WorkoutTracker/Services/SeedDataService.swift:80-92`, `:116-135`). The JSON already carries `source == seedDemo` for its machines, exercises and routines (`:83-86`). It then schedules the first two routines (by name) on Monday and Thursday weekly and records two past sessions, 7 and 4 days ago (`:95-112`). The policy for when seeding happens (never after the user has their own data, unless re-seeded by hand) is in `:10-19` and `:49-66`; see [[Demo Data and Data Safety]].
 
 ## Discrepancies found while writing
+
+> **Updated 2026-10-19.** Most items below were resolved in the repository in commit dcc1f53; the consolidated list on [[Wiki Maintenance]] says which were fixed and which remain open. The `file:line` citations on this page describe main @ 61d4b44; the close-out commit shifted lines in the files it edited.
 
 1. **Two different numeric ranges for machine settings.** `MachineSettingDefinition.valueRange = 0...15` (`Catalog.swift:152-154`) says "Every picker and the CSV importer read this so the range can't drift", and the in-workout pickers and CSV importers do (`WorkoutTracker/Views/WorkoutComponents.swift:225`, `WorkoutTracker/Views/SetBuilderSheet.swift:183`, `WorkoutTracker/Views/SessionExerciseSheet.swift:1250`, `CSVExerciseImporter.swift:650`, `WorkoutTracker/Services/CSVRoutineImporter.swift:724`). The exercise editor instead offers `PickRange.settingValue = 1...20` (`ExerciseEditorView.swift:704`, `ExerciseKinds.swift:175-176`). `WorkoutTrackerTests/MultiMachineAndGuidedTests.swift:305` `testSettingValuesStartAtZero` pins the 0-based range only.
 2. **Rest per routine vs `Exercise.defaultRest`.** The routine editor states "Rest is set per routine (never per exercise)" (`RoutineEditorView.swift:155-156`) and the exercise editor has no rest control, yet `CatalogSyncService` treats `exercise.defaultRest` (90 s, no UI) as the source of truth for `RoutineExercise.restBetweenSets` and `WorkoutSessionExercise.plannedRestBetweenSets` (`CatalogSyncService.swift:83`, `:98`, `:118`). `RoutineEditorView.addExercise` first writes the routine's rest (or 60) and then calls reconcile (`:425-430`), which, if 60 ≠ 90, is stale and rewrites it. Whether those per-exercise fields drive any timer was not checked here (see [[Running a Workout]]).

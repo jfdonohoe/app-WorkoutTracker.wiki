@@ -161,6 +161,8 @@ Demo seeding passes `logImport: false` and `ExerciseStructureMigration.run(log: 
 
 ## Discrepancies found while writing
 
+> **Updated 2026-10-19.** Most items below were resolved in the repository in commit dcc1f53; the consolidated list on [[Wiki Maintenance]] says which were fixed and which remain open. The `file:line` citations on this page describe main @ 61d4b44; the close-out commit shifted lines in the files it edited.
+
 1. **"Run at launch" vs. launch code.** `DataSafetyRepair.autoRepair`'s doc comment says it is "Run at launch, after every import, and from the check screen's Fix button" (`DataIntegrityService.swift:513-515`). The launch sequence in `WorkoutTrackerApp.swift:44-59` does not call it, and the comment there says the opposite: "The Data Safety repairs run on import only" (`:46-48`). The code matches the app-level comment; the service comment is stale.
 2. **Check numbering.** The checks are numbered 1–12 in comments, but check 12 (Demo and your data are separate) is written before check 11 (Audit log is intact) (`DataIntegrityService.swift:374`, `:416`), so the on-screen order among equally-ranked checks is 1–10, 12, 11.
 3. **"Screen 11" / README scope.** `DataSafetyCheckView.swift:5` calls itself "Screen 11" and README lists "Data Safety Check" among the MVP's screens (`README.md:198`), but there is no navigation to it: it opens only from Import / Export when a check needs attention (`ImportExportView.swift:245-253`). A user who wants to run it on demand must create a backup to trigger it.

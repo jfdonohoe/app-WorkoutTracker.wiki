@@ -23,7 +23,7 @@ Deliberate, not bugs. Reviewers are told not to report them.
 | A-001 | `removeDuplicatePlannedSets` edits old routine versions that past workouts point to | `2026-10-16-data-safety-repairs` |
 | A-002 | Sheet import overwrites routine sets that a workout recorded differently (the workout keeps its own record) | `2026-10-17-google-sheet-one-tap-import` (#7) |
 | A-003 | Google Sheet import relies on the undocumented htmlview page and needs "Anyone with the link" sharing | `2026-10-16-google-sheet-import` |
-| A-004 | A routine CSV's `setK`/`set_cooldown` for an exercise already in the library last only until the next library sync, when a Routines/Workout/Calendar tab appears (`CatalogSyncService.isStale` compares count, reps, weight and rest); `set_cooldown` never reaches `Exercise.defaultRest`, and setK becomes library defaults only on the no-`kind` strength path. The importer header and the Import footer say so | `2026-10-18-split-vs-broad-audit` (O-012), decided 2026-10-18 |
+| A-004 | A routine CSV's `setK` for an exercise already in the library lasts only until the next library sync, when a Routines/Workout/Calendar tab appears (`CatalogSyncService.isStale` compares count, reps and weight). `set_cooldown` is stored on the routine's exercise row but no timer reads it: rest between sets is the routine's Rest – Strength setting (TypeRests). The importer header and the Import footer say so | `2026-10-18-split-vs-broad-audit` (O-012), decided 2026-10-18; rest wording revised 2026-10-19 |
 
 A-004 was split-audit finding O-012. The decision ("library sync wins") is recorded in `_reports/2026-10-18-split-audit-fixes.md` under "Not fixed: needs a decision", and in the commit message of `727c3ae`.
 
@@ -151,3 +151,13 @@ The rules every audit above protects, as `README.md` states them in "Protecting 
 - [[Testing and Verification]]: the registry process, the agents, and `splitaudit`.
 - [[Change History]]: the commits that carried these fixes.
 - [[Import and Export]]: the import and backup behaviours many rows pin.
+
+
+## 2026-10-19 close-out
+
+Commit dcc1f53 closed the documentation-vs-code discrepancies the first version of this wiki surfaced (see [[Wiki Maintenance]]). Two rows were added to the registry:
+
+- **R-170** — library sync neither compares nor rewrites a routine row's legacy rest and never forks a version for it; workout snapshots copy the row's rest and ignore `Exercise.defaultRest`. Pinned by `ImmutabilityAndVersioningTests › test18b_syncLeavesRoutineRowRestAlone` and `› test18_perSetPlannedSnapshot`.
+- **R-171** — the exercise editor's setting pick list is the same 0…15 range as the in-workout pickers and the CSV importers. Pinned by `MultiMachineAndGuidedTests › testSettingValuesStartAtZero`.
+
+A-004 was reworded (above). O-010, O-016 and O-017 are unchanged.

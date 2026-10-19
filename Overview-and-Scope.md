@@ -97,7 +97,7 @@ Two features not in the README list also exist: a **Google Sheet import** (`Work
 
 ## Local-first, offline, no accounts
 
-`README.md:200-202` says the app is "intentionally local-first and offline-only" with "no account system, server, or iCloud dependency". Verified:
+`README.md` says the app is "intentionally local-first" with "no account system, server, or iCloud dependency" and, since commit dcc1f53, names the only network use: the opt-in Google Sheet import and `photo_url` photo fetches. (At 61d4b44 it said "offline-only".) Verified:
 
 - **No CloudKit.** Both container configurations pass `cloudKitDatabase: .none` (`WorkoutTracker/Persistence/AppContainer.swift:30` and `:86`); the file header (`:5-7`) states "no CloudKit, no server". A grep for `CloudKit` / `iCloud` in `WorkoutTracker/` finds only those lines and two user-facing strings about files stored in iCloud Drive (`WorkoutTracker/Services/CSVRoutineImporter.swift:132`, `:184`).
 - **No accounts, no push.** `WorkoutTracker/Services/NotificationService.swift:5-6`: "Local only — no push, no server."
@@ -105,11 +105,13 @@ Two features not in the README list also exist: a **Google Sheet import** (`Work
   1. `WorkoutTracker/Services/GoogleSheetImport.swift:247`, `:257`, `:267` download a public Google Sheet's tab list (`htmlview`) and each tab as CSV over `URLSession.shared`. The sheet must be shared as "Anyone with the link can view" (`:5-6`).
   2. `WorkoutTracker/Services/CSVExerciseImporter.swift:599` fetches an exercise photo from a `photo_url` column (Google Drive links are rewritten to direct-download endpoints, `:617-618`).
 
-So "offline-only" is accurate for everything except the Google Sheet import and `photo_url` downloads, which the user triggers from Settings ▸ Backup ▸ Import / Export. Core use (planning, running, reviewing workouts, JSON backup and restore, CSV file import) needs no connection.
+So "local-first" is accurate, and "offline" holds for everything except the Google Sheet import and `photo_url` downloads, which the user triggers from Settings ▸ Backup ▸ Import / Export. Core use (planning, running, reviewing workouts, JSON backup and restore, CSV file import) needs no connection.
 
 Related pages: [[Getting Started]], [[Architecture and Code Layout]], [[Data Model]], [[Design System and Theme]], [[Settings]].
 
 ## Discrepancies found while writing
+
+> **Updated 2026-10-19.** Most items below were resolved in the repository in commit dcc1f53; the consolidated list on [[Wiki Maintenance]] says which were fixed and which remain open. The `file:line` citations on this page describe main @ 61d4b44; the close-out commit shifted lines in the files it edited.
 
 1. **"Offline-only" and "local import / export" vs. network imports.** `README.md:200` and `:236` say offline-only / local import-export, but `WorkoutTracker/Services/GoogleSheetImport.swift:267` and `WorkoutTracker/Services/CSVExerciseImporter.swift:599` use `URLSession` to download a Google Sheet and exercise photos. Both are opt-in import features; the rest of the app is offline.
 2. **Richer recurrence editing is listed as deferred but is largely built.** `README.md:212` defers it and `WorkoutTracker/Models/ScheduleRule.swift:5-8` still describes a simple MVP UI, while `WorkoutTracker/Views/ScheduleWorkoutSheet.swift:5-7` and `WorkoutTracker/Views/RecurrenceEditor.swift` implement FREQ/INTERVAL/BYDAY/BYMONTHDAY and end conditions. The `ScheduleRule.swift` comment is stale.

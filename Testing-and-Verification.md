@@ -1,4 +1,4 @@
-Sets is verified three ways: a unit-test target (`WorkoutTrackerTests`, 307 XCTest methods across 31 test files at `main` @ `61d4b44`), four project-scoped review agents in `.claude/agents/` that read or run the code without changing it, and a regression registry (`_reports/regression-registry.md`) that ties every fixed bug to the test that pins it. There are no UI tests, so anything that only shows on a device or in a view body is checked by hand. This page describes each layer, how to run the tests, and the `splitaudit` procedure for whole-app audits.
+Sets is verified three ways: a unit-test target (`WorkoutTrackerTests`, 308 XCTest methods across 31 test files at `main` @ `dcc1f53`), four project-scoped review agents in `.claude/agents/` that read or run the code without changing it, and a regression registry (`_reports/regression-registry.md`) that ties every fixed bug to the test that pins it. There are no UI tests, so anything that only shows on a device or in a view body is checked by hand. This page describes each layer, how to run the tests, and the `splitaudit` procedure for whole-app audits.
 
 The bugs those tests pin are listed on [[Known Issues and Bug History]]. Release checks are on [[Versioning and Releases]].
 
@@ -8,7 +8,7 @@ The bugs those tests pin are listed on [[Known Issues and Bug History]]. Release
 
 ### Test files
 
-One line per file, from each file's header comment. Counts are `func test` methods per file; they sum to 307, matching the registry's last full run.
+One line per file, from each file's header comment. Counts are `func test` methods per file; they sum to 308 (307 at 61d4b44 plus `test18b_syncLeavesRoutineRowRestAlone`, added in commit dcc1f53), matching the registry's last full run.
 
 | File | Tests | What it covers |
 |---|---|---|

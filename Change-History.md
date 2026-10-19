@@ -4,6 +4,18 @@ The repository holds 13 commits on `main`, from the initial commit on 2026-06-18
 
 Version numbers are on [[Versioning and Releases]]; the bugs these commits fixed are on [[Known Issues and Bug History]].
 
+## 2026-10-19
+
+### dcc1f53 — Close the documentation-vs-code gaps the wiki surfaced
+
+28 files, +339/−297. Everything the first version of this wiki listed as a discrepancy (see [[Wiki Maintenance]]) was fixed in the repository, apart from the items marked still open there.
+
+- **Prose.** `README.md`: local-first wording plus the two opt-in network imports, snapshot at start and lock at finish, the migration-plan claim, the layering claim, the deferred and scope lists, principles 1 to 8 as cited in code comments, the trailing empty bullet. Stale headers and comments in 18 Swift files. `project.yml` now says Xcode 26 or later. `DesignSystem.html` regenerated from `Theme.swift`, `WorkoutComponents.swift` and `InCardTimers.swift`. The stray `claude-light-test.txt` removed.
+- **Code, R-171.** `PickRange.settingValue` is `MachineSettingDefinition.valueRange` (0…15), the range every other picker and both CSV importers already used; the exercise editor offered 1…20.
+- **Code, R-170.** `Exercise.defaultRest` is no longer consulted. Library sync neither compares nor rewrites a routine row's legacy rest, so it no longer forks a version over a rest difference; workout snapshots copy the row's rest and an exercise added mid-workout takes the workout's rest. The stored fields stay so existing data and backups load unchanged. A-004 reworded.
+- **Verification.** `swift-reviewer` PASS (three findings fixed before commit), `regression-reviewer` PASS, full suite 308 of 308 on the iPhone 17 Pro simulator.
+
+
 ## 2026-10-18
 
 Seven commits, all by John, all co-authored with Claude. In order of landing (oldest first within the day): `727c3ae`, `b26fae0`, `4ef32c4`, `52f6a6f`, `d1c0081`, `5b0fdaf`, `61d4b44`.
@@ -91,7 +103,7 @@ One file, `README.md` (+218 / −93). "Expanded the README to clarify design pri
 - **Catalog sync.** New `Persistence/CatalogSyncService.swift` (188 lines) syncs exercise and machine catalog data into routines and unfinished sessions, with `WorkoutTrackerTests/CatalogSyncTests.swift` (166 lines). `Persistence/WorkoutRepository.swift` (+103) and `RoutineRepository.swift` (+28) change with it; `Persistence/CorrectionService.swift` loses 29 lines.
 - **Assets.** New app icon and launch image (the 788 KB / 753 KB versions later shrunk in `1624f8f`), plus two loose images under `images/`.
 - **Branding.** YMCA-specific naming is stripped from docs, sample data (`Services/SeedDataService.swift`) and the bundle id prefix, "so the app is generic across gyms". `project.yml` changes by 6 lines.
-- A stray `claude-light-test.txt` is added at the repo root; it is still tracked at `61d4b44` and the 2026-10-17 audit left it for the user to decide.
+- A stray `claude-light-test.txt` is added at the repo root; it stayed tracked until commit dcc1f53 removed it.
 - 19 view files change, `Views/SessionExerciseSheet.swift` most (242 lines).
 
 ## 2026-06-28

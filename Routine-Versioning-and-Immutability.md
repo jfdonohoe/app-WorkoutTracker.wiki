@@ -96,7 +96,7 @@ Every mutating path in `WorkoutRepository` starts with a lock check. The table l
 
 Services honour the same flag: `CatalogSyncService` only ever fetches sessions with `lockedAt == nil` (`CatalogSyncService.swift:107-111`) and `reconcileSession` returns early for a locked one (`:336-343`); `ExerciseStructureMigration.repoint` leaves locked sessions on their original machine (`WorkoutTracker/Persistence/ExerciseStructureMigration.swift:130`). Views that mutate a session directly also guard: `SessionEditorView.swift:217`, `:230`, `:240` ("A locked workout holds its values forever; these never touch one"), and `SessionExerciseSheet` switches to read-only layouts on `isLocked` (`WorkoutTracker/Views/SessionExerciseSheet.swift:67` and the branches at `:123-793`). The history screen labels a locked session "Locked history — immutable" (`WorkoutTracker/Views/WorkoutHistoryDetailView.swift:114-116`).
 
-The two `assertionFailure`s mention `applyCorrection` (`WorkoutRepository.swift:13`, `:206`, `:236`); no such method exists — see Discrepancies.
+The two `assertionFailure`s and the file header now name `CorrectionService` (commit dcc1f53); at 61d4b44 they named a non-existent `applyCorrection` — see Discrepancies.
 
 **Tests.** `WorkoutTrackerTests/LockedHistoryTests.swift`: `testStoppedWorkoutIsNeverReopenedOrResynced` (a partial, locked workout is byte-for-byte unchanged after a library edit, a machine-setting edit, `reopen`, and a full reconcile), `testSessionSettingEditsRefusedWhenLocked` (update/rename/delete/add of a session setting leave a locked session unchanged), `testDistanceUnitIsFrozenAtLock`, `testRelockKeepsRecordedUnit`, `testRestoreDoesNotAddRowsToAnExistingWorkout`. `ImmutabilityAndVersioningTests` `test08_lockedSessionUnaffectedByLaterCatalogEdit`. `MachineSettingsTests` `test22_renamePropagatesButSpareLockedHistory`, `test24_deleteIsSoftAndSparesLockedHistory`. `AbandonedAndDemoSeparationTests` `testFinishingWithNothingDoneDiscardsTheWorkout`, `testFinishingWithASetDoneKeepsTheWorkout`.
 
@@ -171,6 +171,8 @@ Routine ──▶ RoutineVersion vN (active)      edit while unreferenced: mutat
 Related pages: [[Running a Workout]] for the UI side of the lock, [[Calendar and History]] for where corrections are entered, [[Demo Data and Data Safety]] for the Data Safety Check and `source` rules, [[Testing and Verification]] for the test files named above.
 
 ## Discrepancies found while writing
+
+> **Updated 2026-10-19.** Most items below were resolved in the repository in commit dcc1f53; the consolidated list on [[Wiki Maintenance]] says which were fixed and which remain open. The `file:line` citations on this page describe main @ 61d4b44; the close-out commit shifted lines in the files it edited.
 
 1. **`WorkoutRepository.swift:13`, `:206` and `:236` direct callers to `applyCorrection`.** No method of that name exists in the repository (grep of `WorkoutTracker/` and `WorkoutTrackerTests/` finds only those three comments). The real API is `CorrectionService.correct` / `correctActualWeight` / `correctActualReps` (`CorrectionService.swift:22-66`).
 2. **`README.md:133` says "Completed sessions are locked".** The code locks every *finished* session: `finishWorkout` calls `lock` for `completed`, `partial` and discarded (`abandoned`) alike (`WorkoutRepository.swift:277-300`). The README's wording is narrower than the behaviour; the product rule in `README.md:33` ("Completed workouts are immutable") is true but incomplete in the same way.

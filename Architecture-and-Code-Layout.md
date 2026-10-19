@@ -222,6 +222,8 @@ The network parts of the Google Sheet and photo imports are explicitly untested 
 
 ## Discrepancies found while writing
 
+> **Updated 2026-10-19.** Most items below were resolved in the repository in commit dcc1f53; the consolidated list on [[Wiki Maintenance]] says which were fixed and which remain open. The `file:line` citations on this page describe main @ 61d4b44; the close-out commit shifted lines in the files it edited.
+
 1. **Layering rule vs. direct writes from views.** `README.md:250` says views do not own persistence behaviour, but 19 `context.insert`/`context.delete` sites in six view files write catalog records, schedule rules and routine content directly (table above), and the routine-version fork is initiated from `RoutineEditorView.ensureEditableVersion()` (`WorkoutTracker/Views/RoutineEditorView.swift:334-344`). The history rules themselves are centralised.
 2. **Hard deletes of routines from views.** `README.md:137` says user-facing deletion is soft, and `WorkoutTracker/Views/RoutineListView.swift:5-6` promises "never hard-deleting", yet `RoutineEditorView.swift:450`, `ScheduleWorkoutSheet.swift:207` and `CalendarView.swift:307`, `:317` call `context.delete` on routines. Each targets a routine created or cloned within the same flow and not yet referenced by history.
 3. **`Schema.swift` names a missing test file.** `WorkoutTracker/Persistence/Schema.swift:20-21` says to add migration tests to `MigrationSafetyTests`; the file is `WorkoutTrackerTests/MigrationIntegrityTests.swift`.

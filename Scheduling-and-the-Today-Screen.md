@@ -149,6 +149,8 @@ No notification is scheduled for a scheduled workout's day or time; the schedule
 
 ## Discrepancies found while writing
 
+> **Updated 2026-10-19.** Most items below were resolved in the repository in commit dcc1f53; the consolidated list on [[Wiki Maintenance]] says which were fixed and which remain open. The `file:line` citations on this page describe main @ 61d4b44; the close-out commit shifted lines in the files it edited.
+
 1. **README and model comment say recurrence editing is simple; the UI is a full RRULE editor.** `README.md:212` lists "richer recurrence editing" as deliberately deferred, and `WorkoutTracker/Models/ScheduleRule.swift:5-6` says "The MVP UI only exposes simple options (a weekday, 'every N days/weeks')". The code exposes daily/weekly/monthly, interval 1–52, any weekday set, an until date and an occurrence count in both `ScheduleWorkoutSheet.swift:128-154` and `RecurrenceEditor.swift:85-107`.
 2. **`NotificationService` and the app header describe rest-timer alerts only.** `NotificationService.swift:5` ("for rest-timer alerts") and `WorkoutTrackerApp.swift:6` ("requests notification permission for rest-timer alerts"); the service also delivers the guided cardio/stretch run notification (`NotificationService.swift:45-59`, `GuidedTimerService.swift:530-537`).
 3. **Schedule sheet preview shows only strength exercises.** `ScheduleWorkoutSheet.swift:108` previews `orderedSections.first { $0.type == .strength }`, so a cardio- or stretching-only routine previews as empty, while the Today planned card counts exercises across every section (`TodayWorkoutView.swift:355-358`).

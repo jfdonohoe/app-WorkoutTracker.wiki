@@ -2,7 +2,7 @@ This page gets a developer from a clone of the repository to the app running on 
 
 ## Requirements
 
-- **Xcode.** `project.yml:3-4` says to open the committed project in "Xcode 16+ and Run (Cmd-R)"; the shared scheme's `LastUpgradeVersion` is `1600` (`WorkoutTracker.xcodeproj/xcshareddata/xcschemes/WorkoutTracker.xcscheme:3`). However, `WorkoutTracker/Views/RootView.swift:52-53` uses `#available(iOS 26.0, *)` and `.tabBarMinimizeBehavior(...)`, an API that is only in the iOS 26 SDK. Inference, not verified by building with Xcode 16: compiling that line needs Xcode 26. The Mac used for this page has Xcode 26.5 (`xcodebuild -version`: "Xcode 26.5, Build version 17F42"). See "Discrepancies" below.
+- **Xcode.** `project.yml` says to open the committed project in Xcode 26 or later (changed from "Xcode 16+" in commit dcc1f53); the shared scheme's `LastUpgradeVersion` is `1600`. The reason: `WorkoutTracker/Views/RootView.swift:52-53` uses `#available(iOS 26.0, *)` and `.tabBarMinimizeBehavior(...)`, an API that is only in the iOS 26 SDK. Inference from the API, not verified by building with Xcode 16. The deployment target stays iOS 17. The Mac used for this page has Xcode 26.5 (`xcodebuild -version`: "Xcode 26.5, Build version 17F42").
 - **Deployment target** iOS 17.0 (`project.yml:19`; `WorkoutTracker.xcodeproj/project.pbxproj:331`).
 - **iPhone only**, portrait only, Light appearance only: `TARGETED_DEVICE_FAMILY: 1` (`project.yml:24`), `UISupportedInterfaceOrientations` portrait and portrait-upside-down (`project.yml:44`), `UIUserInterfaceStyle: Light` (`project.yml:46`, with the note "Theme.swift is light-only, so the app never shows Dark Mode" at `:45`).
 - **Swift 5.0 language mode** (`project.yml:23`). No Swift packages or CocoaPods: `.gitignore:13-20` reserves paths for them but no `Package.swift`, `Package.resolved` or `Podfile` exists in the repository.
@@ -133,13 +133,14 @@ Top level of the repository at `61d4b44` (`ls -la`):
 | `_reports/` | 27 tracked Markdown reports (audits, regression registry). Not read for this page. |
 | `.claude/` | Project agent definitions (`agents/README.md`, `ios-codebase-auditor.md`, `ios-codebase-refactorer.md`, `regression-reviewer.md`, `swift-reviewer.md`) and one tracked file under `hooks/`; `.gitignore:36-39` keeps only `agents/` and `hooks/` in git. Contents not read for this page. |
 | `.gitignore` | Ignores `.DS_Store`, `xcuserdata/`, build products, package and pod caches, secrets (`.env`, `*.pem`, `*.p12`, provisioning profiles). |
-| `claude-light-test.txt` | A one-line file ("Blink(1) test") dated July; no reference to it was found anywhere in the repository. |
 
 No `design/` directory exists at this commit even though `CLAUDE.md` names `design/Sets-App-Screens.fig` as the release-push artefact; the first release under that rule will create it.
 
 Next: [[Architecture and Code Layout]], [[Data Model]], [[Running a Workout]].
 
 ## Discrepancies found while writing
+
+> **Updated 2026-10-19.** Most items below were resolved in the repository in commit dcc1f53; the consolidated list on [[Wiki Maintenance]] says which were fixed and which remain open. The `file:line` citations on this page describe main @ 61d4b44; the close-out commit shifted lines in the files it edited.
 
 1. **"Xcode 16+" vs. an iOS 26 API.** `project.yml:4` says Xcode 16+, but `WorkoutTracker/Views/RootView.swift:52-53` calls `.tabBarMinimizeBehavior` inside `#available(iOS 26.0, *)`. That symbol is only in the iOS 26 SDK, so the project is inferred to need Xcode 26 to compile; the inference was not tested with Xcode 16.
 2. **"Seeds demo data on first launch."** `WorkoutTracker/App/WorkoutTrackerApp.swift:5-6` says the entry point "seeds demo data on first launch", but what it calls is `reconcileDemoData()` on **every** launch, which reseeds whenever demo data is missing before graduation (`WorkoutTracker/Services/SeedDataService.swift:10-14`, `:62-65`).

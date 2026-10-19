@@ -51,7 +51,7 @@ The palette "is light-only, so the app is locked to Light appearance" (`Theme.sw
 
 ## DesignSystem.html
 
-A 398-line static page at the repo root, titled "Workout App — Design System" with the header "Workout Tracker", last changed in commit fcc47f0 on 2026-06-28 (`git log`). Its footer says it was "Generated from the app's source". The README points to it as where the design system "is documented separately". Its sections, in order:
+A static page at the repo root, titled "Sets — Design System". It was regenerated from `Theme.swift`, `WorkoutComponents.swift` and `InCardTimers.swift` on 2026-10-19 (commit dcc1f53) after the first version of this wiki found it had not changed since 2026-06-28 and no longer matched the code; its header and footer now say so and name `Theme.swift` as the source of truth. The README points to it as where the design system "is documented separately". Its sections, in order:
 
 1. **Brand & timer colors**: Accent #007840; Timer container rgba(31,29,26,.08); Barber-pole A #6E7A3F ("Olive stripe… Text on it is black"); Barber-pole B #EAEBDD.
 2. **Status & semantic colors**: Green #34C759 (completed), Orange #FF9500 (partial, demo data badge), Red #FF3B30 (missed, skipped, errors), Yellow #FFCC00 (in-progress dot), Blue #007AFF (upcoming scheduled date), Black #000000 (Stop Workout).
@@ -105,6 +105,8 @@ The exercise sheet in a workout is titled by the exercise's **type** (Strength /
 - The rule is that each release commit carries a fresh export at `design/Sets-App-Screens.fig`, checked for freshness, size and a `fig-kiwi` or `PK` signature. **At 61d4b44 the path does not exist**: `ls design` reports "No such file or directory" and `git log --all -- design` is empty. No release has been tagged under this rule yet (`MARKETING_VERSION` is still the two-part `1.1`, see [[Versioning and Releases]]), so this is expected rather than a lapse.
 
 ## Discrepancies found while writing
+
+> **Updated 2026-10-19.** Most items below were resolved in the repository in commit dcc1f53; the consolidated list on [[Wiki Maintenance]] says which were fixed and which remain open. The `file:line` citations on this page describe main @ 61d4b44; the close-out commit shifted lines in the files it edited.
 
 1. **Status colours differ between `DesignSystem.html` and `Theme.swift`.** HTML: green #34C759, orange #FF9500, red #FF3B30, yellow #FFCC00, blue #007AFF. Code: #198754, #FD7E14, #DC3545, #FFC107, #0D6EFD (`Theme.swift:48-57`). `Theme.swift:6` still says it mirrors the HTML; the HTML has not changed since 2026-06-28 while `Theme.swift` changed on 2026-10-18.
 2. **Timer colours differ.** HTML: barber-pole A #6E7A3F (olive), B #EAEBDD, container rgba(31,29,26,.08). Code: `stripeA` #75B798, `stripeB` #EAEBDD, `timerContainer` #D1E7DD (`Theme.swift:22-28`). #6E7A3F is now the launch background. A code comment also still says "solid olive #6E7A3F" next to `Theme.stripeA` (`WorkoutTracker/Views/RestCountdownViews.swift:94`).

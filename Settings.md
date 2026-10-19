@@ -45,7 +45,7 @@ Effect:
 
 - **Timer sounds** off silences the countdown beeps and chimes and the rest-timer notification sound; vibrations still play (`WorkoutSettings.swift:12`; `WorkoutTracker/Services/SoundCues.swift:51`, `:59`; `WorkoutTracker/Services/NotificationService.swift:38`, `:55`).
 - **Auto progress through stretches** off makes a guided stretch stop after its timer instead of flowing into the next one; "Complete & Next" then appears, as after a strength rest (`WorkoutSettings.swift:14-16`; `WorkoutTracker/Views/SessionExerciseSheet.swift:445-447`; `StretchAutoProgressTests.swift:23` `testOffStillPlaysEverySideThenLeavesCompletingToTheUser`, `:44` `testOnCompletesAsBefore`).
-- The section footer reads: "Timer sounds: the countdown beeps and chimes (vibrations still play). Auto progress through stretches: when a stretch ends, the next one starts after a 5-second get-ready. Off: the timer stops after each stretch." (`SettingsView.swift:54`). The "5-second" figure is a default, not a constant; see discrepancies.
+- The section footer reads: "Timer sounds: the countdown beeps and chimes (vibrations still play). Auto progress through stretches: when a stretch ends, the next one starts after the workout's Between stretches rest (taken from the routine; 5 seconds unless changed). Off: the timer stops after each stretch." (`SettingsView.swift`; reworded in commit dcc1f53, it previously said "after a 5-second get-ready").
 
 ### Settings that live elsewhere
 
@@ -99,6 +99,8 @@ The app is locked to Light appearance (`INFOPLIST_KEY_UIUserInterfaceStyle: Ligh
 Not covered by any test found: the unit pickers themselves, the version caption string, and the Settings navigation (these are view code; see [[Testing and Verification]]).
 
 ## Discrepancies found while writing
+
+> **Updated 2026-10-19.** Most items below were resolved in the repository in commit dcc1f53; the consolidated list on [[Wiki Maintenance]] says which were fixed and which remain open. The `file:line` citations on this page describe main @ 61d4b44; the close-out commit shifted lines in the files it edited.
 
 1. The Workout footer says a finished stretch moves on "after a 5-second get-ready" (`SettingsView.swift:54`). The get-ready is the routine's "Between stretches" rest, adjustable 0–60 s per routine (`RestSettingsSections.swift:24`; `TypeRests.swift:10-11`, `:29-32`; `WorkoutTrackerTests/TypeRestsTests.swift:80` `testStretchGetReadiesUseTheRoutinesSeconds`, `:85` `testZeroMeansNoGetReady`). Five seconds is only the default (`Catalog.swift:453-454`).
 2. README.md lists "Import / Export", "Demo Data" and "Data Safety Check" as three items of the product scope. In code the Data Safety Check is not a destination; it is reachable only from an import or export result (`ImportExportView.swift:240-242`).

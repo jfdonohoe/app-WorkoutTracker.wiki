@@ -106,7 +106,7 @@ The library exercise carries its *default prescription* so it can be dropped int
 | `PerSide` (`:83-116`) | `single`, `leftRight`, `alternating`, `forwardBack`, `rightCenterLeft`, `custom` | `sides(custom:)` returns the labels one cycle goes through; single and alternating are one pass (`:107-115`). |
 | `Intensity` (`:119-151`) | `easy`, `moderate`, `hard`, `max` with RPE 3/5/7/9 | `init(legacy:)` maps the older `CardioIntensity` low/moderate/high → easy/moderate/hard (`:144-150`). |
 | `Implement` (`:154-168`) | `barbell`, `dumbbell`, `kettlebell`, `band`, `plate` | Optional free-weight implement. |
-| `PickRange` (`:171-177`) | `reps 1...50`, `sets 1...10`, `rounds 1...20`, `settingValue 1...20` | Ranges for the shared number pick list. Note `settingValue` differs from `MachineSettingDefinition.valueRange` (see Discrepancies). |
+| `PickRange` (`:171-177`) | `reps 1...50`, `sets 1...10`, `rounds 1...20`, `settingValue` = `MachineSettingDefinition.valueRange` (0...15 since commit dcc1f53; was 1...20) | Ranges for the shared number pick list. |
 | `WeightUnit` (`:181-190`) / `DistanceUnit` (`:193-204`) | `lb`/`kg`; `mi`/`km` | Stored in `UserDefaults` under `settings.weightUnit` / `settings.distanceUnit`. **Label only**: "stored numbers are not converted" (`:179-180`). |
 | `SidePlan`, `SetRangeText` (`:208-236`) | — | Pure helpers: expand planned sets per side; format a "3 sets · 90–110 lb × 6–10" line. |
 
@@ -253,6 +253,8 @@ Not persisted in SwiftData. Two `UserDefaults` flags, both true until switched o
 `entityName` is deliberately not called `entity`: that name collides with the managed-object backing and corrupts schema generation (`Events.swift:73-76`). The `type` strings currently written are `routine.created`, `routine.versioned`, `routine.softDeleted`, `session.started`, `session.finished`, `session.discarded`, `session.softDeleted`, `session.corrected`, `demo.deleted`, `demo.keptWorkouts`, `data.migrated`, `data.repaired`, `import.performed`, `import.csv`, `import.sheet` (grep of `Audit.log(` across `WorkoutTracker/`). The Data Safety Check reads `session.finished` events to detect re-finished workouts (`WorkoutTracker/Services/DataIntegrityService.swift:97-103`) and has an info-only "Audit log is intact" check for malformed, future-dated or missing finish events (`DataIntegrityService.swift:416-434`).
 
 ## Discrepancies found while writing
+
+> **Updated 2026-10-19.** Most items below were resolved in the repository in commit dcc1f53; the consolidated list on [[Wiki Maintenance]] says which were fixed and which remain open. The `file:line` citations on this page describe main @ 61d4b44; the close-out commit shifted lines in the files it edited.
 
 1. **`Catalog.swift:152-153` says every picker reads `MachineSettingDefinition.valueRange` (0...15) "so the range can't drift"**, but `WorkoutTracker/Views/ExerciseEditorView.swift:704` builds its setting-value menu from `PickRange.settingValue` (1...20, `ExerciseKinds.swift:176`). The other pickers (`WorkoutComponents.swift:225`, `SetBuilderSheet.swift:183`, `SessionExerciseSheet.swift:1250`) and both CSV importers use `valueRange`. The two ranges have drifted.
 2. **`Routine.swift:180` comments `plannedWeight` as "pounds only"**, but `WeightUnit` (`ExerciseKinds.swift:179-190`) lets the user label weights as kg; numbers are unit-less and never converted. The comment predates the unit setting.

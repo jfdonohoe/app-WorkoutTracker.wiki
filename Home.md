@@ -1,6 +1,6 @@
 **Sets** (Xcode target `WorkoutTracker`) is a native iPhone workout tracker built with SwiftUI and SwiftData around one product principle: *what you did in the past should remain trustworthy, even when your plans change.*
 
-**Version:** main @ 61d4b44, 2026-10-19 — marketing version 1.1, build 4 (no release tags yet; the first tagged release will be `1.x.0`, see [[Versioning and Releases]]) · First generated 2026-10-19 · Repository: [jfdonohoe/app-WorkoutTracker](https://github.com/jfdonohoe/app-WorkoutTracker) (public)
+**Version:** main @ dcc1f53, 2026-10-19 — marketing version 1.1, build 4 (no release tags yet; the first tagged release will be `1.x.0`, see [[Versioning and Releases]]) · First generated 2026-10-19 at 61d4b44, updated the same day for commit dcc1f53 (the discrepancy close-out) · Repository: [jfdonohoe/app-WorkoutTracker](https://github.com/jfdonohoe/app-WorkoutTracker) (public)
 
 This wiki is the same shape as the SenstreamRingKit2 and Breathe wikis: one page per topic, `##` sections within a page. Every factual claim was read out of the repository source at the version above. Where a number matters (a default, a limit, a rule), the file that defines it is named inline. Where the repo's own prose (`README.md`, code comments, `DesignSystem.html`) disagrees with the code, the code is described and the discrepancy is listed on [[Wiki Maintenance]].
 

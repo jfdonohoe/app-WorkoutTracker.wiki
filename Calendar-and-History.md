@@ -104,6 +104,8 @@ Every mutation in `SessionEditorView` is guarded by `guard !session.isLocked` (`
 
 ## Discrepancies found while writing
 
+> **Updated 2026-10-19.** Most items below were resolved in the repository in commit dcc1f53; the consolidated list on [[Wiki Maintenance]] says which were fixed and which remain open. The `file:line` citations on this page describe main @ 61d4b44; the close-out commit shifted lines in the files it edited.
+
 1. `WorkoutSession.swift:62-63` says `deletedAt` is "Only used for demo cleanup; user history is never surfaced for deletion in the UI", but the history detail has a "Delete workout" button that soft-deletes any session (`WorkoutHistoryDetailView.swift:39-56`), and `WorkoutRepository.softDeleteSession` is documented as "used by the calendar" (`WorkoutRepository.swift:358-360`). README's "User-facing deletion is soft deletion" matches the code; the model comment is stale.
 2. The Calendar draws dots and the legend with SwiftUI system colours (`CalendarView.swift:182-185`, `:391-396`) while the day-detail labels use `Theme.statusRed` / `Theme.statusBlue` (`:209`), so "red" and "blue" on the same screen come from two palettes; neither matches `DesignSystem.html` (see [[Design System and Theme]]).
 3. The legend lists four states but the grid can also draw gray (abandoned) and yellow (in progress) dots (`CalendarView.swift:180-188` vs `:393-395`).
